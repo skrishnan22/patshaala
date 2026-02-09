@@ -1,4 +1,5 @@
 import { useCurrentFrame, interpolate, spring, useVideoConfig } from "remotion";
+import { KineticHeading } from "../components/KineticHeading";
 
 interface SummarySceneProps {
   data: { heading: string; points: string[] };
@@ -12,13 +13,7 @@ export const SummaryScene: React.FC<SummarySceneProps> = ({
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const headingProgress = spring({
-    frame,
-    fps,
-    config: { damping: 20, stiffness: 100 },
-  });
-
-  const framesPerPoint = durationInFrames / (data.points.length + 1);
+  const framesPerPoint = Math.max(8, durationInFrames / (data.points.length + 1));
 
   return (
     <div
@@ -30,19 +25,14 @@ export const SummaryScene: React.FC<SummarySceneProps> = ({
         height: "100%",
       }}
     >
-      <h2
-        style={{
-          fontSize: 36,
-          fontWeight: 600,
-          color: "#4CAF50",
-          fontFamily: "'Noto Sans', system-ui, sans-serif",
-          opacity: interpolate(headingProgress, [0, 1], [0, 1]),
-          margin: 0,
-          marginBottom: 32,
-        }}
-      >
-        {data.heading}
-      </h2>
+      <KineticHeading
+        text={data.heading}
+        fontSize={36}
+        fontWeight={650}
+        color="#8FE6B2"
+        delay={2}
+        style={{ marginBottom: 32 }}
+      />
 
       <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
         {data.points.map((point, i) => {
@@ -64,6 +54,10 @@ export const SummaryScene: React.FC<SummarySceneProps> = ({
                 display: "flex",
                 alignItems: "center",
                 gap: 16,
+                padding: "10px 12px",
+                borderRadius: 12,
+                border: "1px solid rgba(255,255,255,0.2)",
+                backgroundColor: "rgba(255,255,255,0.08)",
                 opacity,
                 transform: `translateX(${translateX}px)`,
               }}

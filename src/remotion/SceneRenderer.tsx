@@ -6,6 +6,9 @@ import { SummaryScene } from "./scenes/SummaryScene";
 import { DefinitionScene } from "./scenes/DefinitionScene";
 import { StepsScene } from "./scenes/StepsScene";
 import { ComparisonScene } from "./scenes/ComparisonScene";
+import { TimelineScene } from "./scenes/TimelineScene";
+import { ExampleScene } from "./scenes/ExampleScene";
+import { QuizScene } from "./scenes/QuizScene";
 
 interface SceneRendererProps {
   scene: ProcessedScene;
@@ -63,6 +66,46 @@ export const SceneRenderer: React.FC<SceneRendererProps> = ({ scene }) => {
               heading: string;
               left: { label: string; points: string[] };
               right: { label: string; points: string[] };
+            }
+          }
+          durationInFrames={durationInFrames}
+        />
+      );
+    case "timeline":
+      return (
+        <TimelineScene
+          data={
+            data as {
+              heading: string;
+              events: Array<{ label: string; detail: string }>;
+            }
+          }
+          durationInFrames={durationInFrames}
+        />
+      );
+    case "example":
+      return (
+        <ExampleScene
+          data={
+            data as {
+              heading: string;
+              scenario: string;
+              explanation: string;
+              takeaway?: string;
+            }
+          }
+          durationInFrames={durationInFrames}
+        />
+      );
+    case "quiz":
+      return (
+        <QuizScene
+          data={
+            data as {
+              question: string;
+              options: string[];
+              answer: string;
+              explanation: string;
             }
           }
           durationInFrames={durationInFrames}

@@ -27,16 +27,21 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({ data }) => {
     const parts = data.text.split(data.emphasis);
     return (
       <>
-        {parts[0]}
-        <span
-          style={{
-            color: "#FFD700",
-            fontWeight: 700,
-          }}
-        >
-          {data.emphasis}
-        </span>
-        {parts[1]}
+        {parts.map((part, idx) => (
+          <span key={idx}>
+            {part}
+            {idx < parts.length - 1 ? (
+              <span
+                style={{
+                  color: "#FFD700",
+                  fontWeight: 700,
+                }}
+              >
+                {data.emphasis}
+              </span>
+            ) : null}
+          </span>
+        ))}
       </>
     );
   };
@@ -52,20 +57,30 @@ export const HighlightScene: React.FC<HighlightSceneProps> = ({ data }) => {
         paddingBottom: 80,
       }}
     >
-      <p
+      <div
         style={{
-          fontSize: 40,
-          fontWeight: 500,
-          color: "white",
+          borderRadius: 20,
+          border: "1px solid rgba(255,255,255,0.22)",
+          backgroundColor: "rgba(255,255,255,0.09)",
+          padding: "28px 32px",
           textAlign: "center",
-          fontFamily: "'Noto Sans', system-ui, sans-serif",
-          lineHeight: 1.5,
           opacity,
           transform: `scale(${scale})`,
         }}
       >
-        {renderText()}
-      </p>
+        <p
+          style={{
+            margin: 0,
+            fontSize: 40,
+            fontWeight: 500,
+            color: "white",
+            fontFamily: "'Noto Sans', system-ui, sans-serif",
+            lineHeight: 1.45,
+          }}
+        >
+          {renderText()}
+        </p>
+      </div>
     </div>
   );
 };

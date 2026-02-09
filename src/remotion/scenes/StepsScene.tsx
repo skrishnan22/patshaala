@@ -1,4 +1,5 @@
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { KineticHeading } from "../components/KineticHeading";
 
 interface StepsSceneProps {
   data: { heading: string; steps: string[] };
@@ -12,13 +13,7 @@ export const StepsScene: React.FC<StepsSceneProps> = ({
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const headingProgress = spring({
-    frame,
-    fps,
-    config: { damping: 18, stiffness: 100 },
-  });
-
-  const framesPerStep = durationInFrames / (data.steps.length + 1);
+  const framesPerStep = Math.max(8, durationInFrames / (data.steps.length + 1));
 
   return (
     <div
@@ -29,20 +24,14 @@ export const StepsScene: React.FC<StepsSceneProps> = ({
         padding: "50px 62px 100px",
       }}
     >
-      <h2
-        style={{
-          margin: 0,
-          marginBottom: 28,
-          fontSize: 38,
-          fontWeight: 650,
-          color: "#8FE6FF",
-          fontFamily: "'Noto Sans', system-ui, sans-serif",
-          opacity: interpolate(headingProgress, [0, 1], [0, 1]),
-          transform: `translateY(${interpolate(headingProgress, [0, 1], [12, 0])}px)`,
-        }}
-      >
-        {data.heading}
-      </h2>
+      <KineticHeading
+        text={data.heading}
+        fontSize={38}
+        fontWeight={650}
+        color="#8FE6FF"
+        delay={2}
+        style={{ marginBottom: 28 }}
+      />
 
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         {data.steps.map((step, i) => {

@@ -1,13 +1,18 @@
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { TypewriterText } from "../components/TypewriterText";
 
 interface DefinitionSceneProps {
   data: { term: string; definition: string; etymology?: string };
   durationInFrames: number;
 }
 
-export const DefinitionScene: React.FC<DefinitionSceneProps> = ({ data }) => {
+export const DefinitionScene: React.FC<DefinitionSceneProps> = ({
+  data,
+  durationInFrames,
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const stagger = Math.max(4, Math.min(12, Math.floor(durationInFrames / 10)));
 
   const termProgress = spring({
     frame,
@@ -16,7 +21,7 @@ export const DefinitionScene: React.FC<DefinitionSceneProps> = ({ data }) => {
   });
 
   const cardProgress = spring({
-    frame: frame - 10,
+    frame: frame - stagger * 2,
     fps,
     config: { damping: 20, stiffness: 110 },
   });
@@ -42,9 +47,10 @@ export const DefinitionScene: React.FC<DefinitionSceneProps> = ({ data }) => {
           fontFamily: "'Noto Sans', system-ui, sans-serif",
           opacity: interpolate(termProgress, [0, 1], [0, 1]),
           transform: `translateY(${interpolate(termProgress, [0, 1], [14, 0])}px)`,
+          minHeight: 72,
         }}
       >
-        {data.term}
+        <TypewriterText text={data.term} startFrame={Math.max(1, stagger - 2)} charsPerSecond={14} />
       </h2>
 
       <div
@@ -66,7 +72,12 @@ export const DefinitionScene: React.FC<DefinitionSceneProps> = ({ data }) => {
             fontFamily: "'Noto Sans', system-ui, sans-serif",
           }}
         >
-          {data.definition}
+          <TypewriterText
+            text={data.definition}
+            startFrame={stagger * 2}
+            charsPerSecond={34}
+            showCursor={false}
+          />
         </p>
 
         {data.etymology ? (

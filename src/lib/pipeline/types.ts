@@ -6,6 +6,9 @@ export type SceneType =
   | "definition"
   | "steps"
   | "comparison"
+  | "timeline"
+  | "example"
+  | "quiz"
   | "highlight"
   | "summary";
 
@@ -48,6 +51,34 @@ export interface ComparisonScene extends BaseScene {
   };
 }
 
+export interface TimelineScene extends BaseScene {
+  type: "timeline";
+  data: {
+    heading: string;
+    events: Array<{ label: string; detail: string }>;
+  };
+}
+
+export interface ExampleScene extends BaseScene {
+  type: "example";
+  data: {
+    heading: string;
+    scenario: string;
+    explanation: string;
+    takeaway?: string;
+  };
+}
+
+export interface QuizScene extends BaseScene {
+  type: "quiz";
+  data: {
+    question: string;
+    options: string[];
+    answer: string;
+    explanation: string;
+  };
+}
+
 export interface HighlightScene extends BaseScene {
   type: "highlight";
   data: { text: string; emphasis?: string };
@@ -64,6 +95,9 @@ export type Scene =
   | DefinitionScene
   | StepsScene
   | ComparisonScene
+  | TimelineScene
+  | ExampleScene
+  | QuizScene
   | HighlightScene
   | SummaryScene;
 
@@ -76,6 +110,8 @@ export interface LLMScriptOutput {
 export interface DialogueClip {
   role: "teacher" | "curious";
   speakerVoice: string;
+  speakerLabel?: string;
+  speakerColor?: string;
   originalText: string;
   translatedText: string;
   audioUrl: string;

@@ -1,4 +1,5 @@
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { KineticHeading } from "../components/KineticHeading";
 
 interface ComparisonSceneProps {
   data: {
@@ -82,12 +83,6 @@ export const ComparisonScene: React.FC<ComparisonSceneProps> = ({ data }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const headingProgress = spring({
-    frame,
-    fps,
-    config: { damping: 16, stiffness: 95 },
-  });
-
   return (
     <div
       style={{
@@ -97,19 +92,14 @@ export const ComparisonScene: React.FC<ComparisonSceneProps> = ({ data }) => {
         padding: "48px 60px 100px",
       }}
     >
-      <h2
-        style={{
-          margin: 0,
-          marginBottom: 24,
-          fontSize: 37,
-          fontWeight: 650,
-          color: "#F5D0FE",
-          fontFamily: "'Noto Sans', system-ui, sans-serif",
-          opacity: interpolate(headingProgress, [0, 1], [0, 1]),
-        }}
-      >
-        {data.heading}
-      </h2>
+      <KineticHeading
+        text={data.heading}
+        fontSize={37}
+        fontWeight={650}
+        color="#F5D0FE"
+        delay={2}
+        style={{ marginBottom: 24 }}
+      />
 
       <div style={{ display: "flex", gap: 16, minHeight: 0 }}>
         <ColumnCard

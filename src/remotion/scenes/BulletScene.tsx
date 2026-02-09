@@ -1,4 +1,5 @@
 import { useCurrentFrame, interpolate, spring, useVideoConfig } from "remotion";
+import { KineticHeading } from "../components/KineticHeading";
 
 interface BulletSceneProps {
   data: {
@@ -28,13 +29,7 @@ export const BulletScene: React.FC<BulletSceneProps> = ({
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const headingProgress = spring({
-    frame,
-    fps,
-    config: { damping: 20, stiffness: 100 },
-  });
-
-  const framesPerBullet = durationInFrames / (data.items.length + 1); // +1 for heading
+  const framesPerBullet = Math.max(8, durationInFrames / (data.items.length + 1));
 
   return (
     <div
@@ -46,22 +41,16 @@ export const BulletScene: React.FC<BulletSceneProps> = ({
         height: "100%",
       }}
     >
-      <h2
-        style={{
-          fontSize: 36,
-          fontWeight: 600,
-          color: "white",
-          fontFamily: "'Noto Sans', system-ui, sans-serif",
-          opacity: interpolate(headingProgress, [0, 1], [0, 1]),
-          transform: `translateY(${interpolate(headingProgress, [0, 1], [15, 0])}px)`,
-          margin: 0,
-          marginBottom: 32,
-        }}
-      >
-        {data.heading}
-      </h2>
+      <KineticHeading
+        text={data.heading}
+        fontSize={36}
+        fontWeight={650}
+        color="#FFFFFF"
+        delay={2}
+        style={{ marginBottom: 32 }}
+      />
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         {data.items.map((item, i) => {
           const appearAt = (i + 1) * framesPerBullet;
           const progress = spring({
@@ -80,6 +69,10 @@ export const BulletScene: React.FC<BulletSceneProps> = ({
                 display: "flex",
                 alignItems: "center",
                 gap: 16,
+                padding: "10px 12px",
+                backgroundColor: "rgba(255,255,255,0.07)",
+                border: "1px solid rgba(255,255,255,0.18)",
+                borderRadius: 12,
                 opacity,
                 transform: `translateX(${translateX}px)`,
               }}

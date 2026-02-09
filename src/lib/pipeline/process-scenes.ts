@@ -11,6 +11,33 @@ import type {
 } from "./types";
 import { FPS, DEFAULT_VOICES } from "./types";
 
+const TTS_CONCURRENCY = Number(process.env.TTS_CONCURRENCY ?? "6");
+
+async function mapWithConcurrency<T, R>(
+  items: T[],
+  concurrency: number,
+  mapper: (item: T, index: number) => Promise<R>
+): Promise<R[]> {
+  if (items.length === 0) return [];
+
+  const safeConcurrency = Math.max(1, Math.min(concurrency, items.length));
+  const results = new Array<R>(items.length);
+  let nextIndex = 0;
+
+  const workers = Array.from({ length: safeConcurrency }, async () => {
+    while (true) {
+      const current = nextIndex;
+      nextIndex += 1;
+      if (current >= items.length) break;
+
+      results[current] = await mapper(items[current], current);
+    }
+  });
+
+  await Promise.all(workers);
+  return results;
+}
+
 /**
  * Extract all translatable visual text strings from a scene's data.
  * Returns [key-path, value] pairs for reconstruction.
@@ -57,6 +84,25 @@ function extractVisualTexts(scene: Scene): string[] {
     texts.push(...right.points);
   }
 
+  if ("events" in data && Array.isArray(data.events)) {
+    for (const event of data.events) {
+      const typedEvent = event as { label: string; detail: string };
+      texts.push(typedEvent.label);
+      texts.push(typedEvent.detail);
+    }
+  }
+
+  if ("scenario" in data) texts.push(data.scenario as string);
+  if ("question" in data) texts.push(data.question as string);
+  if ("options" in data && Array.isArray(data.options)) {
+    for (const option of data.options) {
+      texts.push(option as string);
+    }
+  }
+  if ("answer" in data) texts.push(data.answer as string);
+  if ("explanation" in data) texts.push(data.explanation as string);
+  if ("takeaway" in data && data.takeaway) texts.push(data.takeaway as string);
+
   return texts;
 }
 
@@ -69,7 +115,12 @@ function rebuildDataWithTranslations(
   translations: string[],
   offset: { idx: number }
 ): Record<string, unknown> {
-  const take = () => translations[offset.idx++];
+  const take = () => {
+    if (offset.idx >= translations.length) {
+      throw new Error("Translation rebuild mismatch: not enough translated fields");
+    }
+    return translations[offset.idx++];
+  };
   const data = JSON.parse(JSON.stringify(scene.data)); // deep clone
 
   if ("title" in data) data.title = take();
@@ -101,6 +152,22 @@ function rebuildDataWithTranslations(
     data.right.label = take();
     data.right.points = data.right.points.map(() => take());
   }
+
+  if ("events" in data && Array.isArray(data.events)) {
+    for (const event of data.events) {
+      event.label = take();
+      event.detail = take();
+    }
+  }
+
+  if ("scenario" in data) data.scenario = take();
+  if ("question" in data) data.question = take();
+  if ("options" in data && Array.isArray(data.options)) {
+    data.options = data.options.map(() => take());
+  }
+  if ("answer" in data) data.answer = take();
+  if ("explanation" in data) data.explanation = take();
+  if ("takeaway" in data && data.takeaway) data.takeaway = take();
 
   return data;
 }
@@ -145,51 +212,93 @@ export async function processTopicToScenes(
   ]);
 
   // Step 4: Generate TTS for each dialogue line and assemble scenes
-  console.log("[pipeline] Generating TTS audio...");
+  console.log(
+    `[pipeline] Generating TTS audio for ${allDialogueTexts.length} lines (concurrency ${Math.max(1, TTS_CONCURRENCY)})...`
+  );
 
-  let dialogueIdx = 0;
   const visualOffset = { idx: 0 };
-  const processedScenes: ProcessedScene[] = [];
+  const translatedSceneData = script.scenes.map((scene) =>
+    rebuildDataWithTranslations(scene, translatedVisuals, visualOffset)
+  );
 
-  for (let i = 0; i < script.scenes.length; i++) {
-    const scene = script.scenes[i];
-    const translatedData = rebuildDataWithTranslations(
-      scene,
-      translatedVisuals,
-      visualOffset
-    );
+  const lineTasks: Array<{
+    sceneIndex: number;
+    lineIndex: number;
+    originalText: string;
+    translatedText: string;
+    role: "teacher" | "curious";
+    voice: VoiceConfig["teacher"];
+  }> = [];
 
-    // Generate TTS for each dialogue line in parallel
-    const clipPromises = scene.dialogue.map(async (line, j) => {
-      const translatedText = translatedDialogue[dialogueIdx + j];
-      const voice =
-        line.speaker === "teacher" ? voices.teacher : voices.curious;
+  let translatedDialogueIdx = 0;
+  for (let sceneIndex = 0; sceneIndex < script.scenes.length; sceneIndex++) {
+    const scene = script.scenes[sceneIndex];
+    for (let lineIndex = 0; lineIndex < scene.dialogue.length; lineIndex++) {
+      const line = scene.dialogue[lineIndex];
+      const voice = line.speaker === "teacher" ? voices.teacher : voices.curious;
+      lineTasks.push({
+        sceneIndex,
+        lineIndex,
+        originalText: line.text,
+        translatedText: translatedDialogue[translatedDialogueIdx],
+        role: line.speaker,
+        voice,
+      });
+      translatedDialogueIdx += 1;
+    }
+  }
 
+  if (translatedDialogueIdx !== translatedDialogue.length) {
+    throw new Error("Dialogue translation mismatch: unused translated lines");
+  }
+
+  if (visualOffset.idx !== translatedVisuals.length) {
+    throw new Error("Translation rebuild mismatch: unused translated fields");
+  }
+
+  const clipResults = await mapWithConcurrency(
+    lineTasks,
+    TTS_CONCURRENCY,
+    async (task) => {
       const { audioBase64, audioBuffer } = await textToSpeech(
-        translatedText,
+        task.translatedText,
         language,
-        voice.speaker
+        task.voice.speaker
       );
 
-      // Calculate duration
       const durationSec = getWavDuration(audioBuffer);
-      const durationInFrames = Math.ceil(durationSec * FPS);
+      const durationInFrames = Number.isFinite(durationSec)
+        ? Math.max(1, Math.ceil(durationSec * FPS))
+        : FPS;
 
       const clip: DialogueClip = {
-        role: line.speaker,
-        speakerVoice: voice.speaker,
-        originalText: line.text,
-        translatedText,
+        role: task.role,
+        speakerVoice: task.voice.speaker,
+        speakerLabel: task.voice.label,
+        speakerColor: task.voice.color,
+        originalText: task.originalText,
+        translatedText: task.translatedText,
         audioUrl: `data:audio/wav;base64,${audioBase64}`,
         durationInFrames,
       };
 
-      return clip;
-    });
+      return {
+        sceneIndex: task.sceneIndex,
+        lineIndex: task.lineIndex,
+        clip,
+      };
+    }
+  );
 
-    const dialogueClips = await Promise.all(clipPromises);
-    dialogueIdx += scene.dialogue.length;
+  const clipsByScene: DialogueClip[][] = script.scenes.map(() => []);
+  for (const result of clipResults) {
+    clipsByScene[result.sceneIndex][result.lineIndex] = result.clip;
+  }
 
+  const processedScenes: ProcessedScene[] = [];
+  for (let i = 0; i < script.scenes.length; i++) {
+    const scene = script.scenes[i];
+    const dialogueClips = clipsByScene[i];
     const totalDuration = dialogueClips.reduce(
       (sum, c) => sum + c.durationInFrames,
       0
@@ -197,7 +306,7 @@ export async function processTopicToScenes(
 
     processedScenes.push({
       type: scene.type,
-      data: translatedData,
+      data: translatedSceneData[i],
       dialogueClips,
       durationInFrames: totalDuration,
     });

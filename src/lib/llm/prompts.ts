@@ -13,12 +13,15 @@ Each scene must use one of these types:
 - definition: Key term. Student asks "what does X mean?", teacher explains.
 - steps: A process. Teacher walks through steps, student asks "why" at key moments.
 - comparison: Two concepts. Student asks about the difference, teacher compares.
+- timeline: Ordered stages over time. Teacher explains progression, student notices cause-effect.
+- example: A concrete real-world scenario. Student connects concept to practical use.
+- quiz: Quick check-for-understanding. Student attempts answer, teacher confirms and explains.
 - highlight: Surprising fact. Teacher shares it, student reacts with genuine surprise.
 - summary: Recap. Teacher and student review together, student confirms understanding.
 
 Rules:
 - Start with "title", end with "summary"
-- 5-8 scenes total
+- 6-10 scenes total
 - Each dialogue line: 1-2 sentences, under 300 characters (for clean TTS)
 - 2-4 dialogue lines per scene
 - The conversation should flow naturally — don't force questions where a reaction is more natural
@@ -26,6 +29,9 @@ Rules:
 - All text in English (translation happens separately)
 - For "bullets" scenes: the data.items should match what the teacher explains in dialogue
 - For "title" scenes: data.title is the topic name, data.subtitle is a short tagline
+- For "timeline" scenes: data.events should be in logical chronological or causal order
+- For "example" scenes: data.scenario should be concrete and relatable, not abstract
+- For "quiz" scenes: include one correct answer in data.answer that exactly matches one option in data.options
 
 Return ONLY valid JSON with no extra text: { "scenes": [...] }
 
