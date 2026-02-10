@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, DM_Sans } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -64,6 +65,7 @@ export default function RootLayout({
         className={`${fraunces.variable} ${dmSans.variable} font-sans bg-[#3b82f6] antialiased`}
       >
         {children}
+        <Analytics />
       </body>
     </html>
   );
