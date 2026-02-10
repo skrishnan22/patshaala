@@ -77,7 +77,7 @@ export default function Home() {
             P
           </div>
           <span className="font-serif text-2xl tracking-wide text-[#fefce8] drop-shadow-sm">
-            Paatshala
+            Patshaala
           </span>
         </div>
       </header>
@@ -240,7 +240,7 @@ export default function Home() {
 
       <footer className="w-full py-6 text-center text-blue-200 text-sm font-medium relative z-10">
         <p>
-          © {new Date().getFullYear()} Paatshala • Made with{" "}
+          © {new Date().getFullYear()} Patshaala • Made with{" "}
           <span className="text-red-400">♥</span> in India
         </p>
       </footer>
