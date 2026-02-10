@@ -158,6 +158,6 @@ export interface VoiceConfig {
 }
 
 export const DEFAULT_VOICES: VoiceConfig = {
-  teacher: { speaker: "shubh", color: "#4CAF50", label: "Teacher" },
-  curious: { speaker: "priya", color: "#9C27B0", label: "Student" },
+  teacher: { speaker: "gokul", color: "#4CAF50", label: "Teacher" },
+  curious: { speaker: "shreya", color: "#9C27B0", label: "Student" },
 };

@@ -1,5 +1,6 @@
 import { useCurrentFrame, interpolate, spring, useVideoConfig } from "remotion";
 import { KineticHeading } from "../components/KineticHeading";
+import { GlassCard, PillLabel, SceneFrame } from "../components/ScenePrimitives";
 
 interface BulletSceneProps {
   data: {
@@ -32,25 +33,18 @@ export const BulletScene: React.FC<BulletSceneProps> = ({
   const framesPerBullet = Math.max(8, durationInFrames / (data.items.length + 1));
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        padding: "48px 60px",
-        paddingBottom: 100, // room for speaker indicator
-        height: "100%",
-      }}
-    >
+    <SceneFrame padding="48px 60px" bottomInset={100}>
+      <PillLabel text="Key Ideas" color="#DAE8FF" style={{ marginBottom: 10 }} />
       <KineticHeading
         text={data.heading}
         fontSize={36}
         fontWeight={650}
         color="#FFFFFF"
         delay={2}
-        style={{ marginBottom: 32 }}
+        style={{ marginBottom: 22 }}
       />
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {data.items.map((item, i) => {
           const appearAt = (i + 1) * framesPerBullet;
           const progress = spring({
@@ -63,16 +57,14 @@ export const BulletScene: React.FC<BulletSceneProps> = ({
           const translateX = interpolate(progress, [0, 1], [-30, 0]);
 
           return (
-            <div
+            <GlassCard
               key={i}
+              tone="base"
               style={{
                 display: "flex",
                 alignItems: "center",
                 gap: 16,
                 padding: "10px 12px",
-                backgroundColor: "rgba(255,255,255,0.07)",
-                border: "1px solid rgba(255,255,255,0.18)",
-                borderRadius: 12,
                 opacity,
                 transform: `translateX(${translateX}px)`,
               }}
@@ -89,10 +81,10 @@ export const BulletScene: React.FC<BulletSceneProps> = ({
               >
                 {item.text}
               </span>
-            </div>
+            </GlassCard>
           );
         })}
       </div>
-    </div>
+    </SceneFrame>
   );
 };

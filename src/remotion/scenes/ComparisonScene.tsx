@@ -1,5 +1,6 @@
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { KineticHeading } from "../components/KineticHeading";
+import { GlassCard, PillLabel, SceneFrame } from "../components/ScenePrimitives";
 
 interface ComparisonSceneProps {
   data: {
@@ -24,12 +25,10 @@ const ColumnCard: React.FC<{
   });
 
   return (
-    <div
+    <GlassCard
+      tone={side === "left" ? "warm" : "cool"}
       style={{
         flex: 1,
-        backgroundColor:
-          side === "left" ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.09)",
-        border: "1px solid rgba(255,255,255,0.18)",
         borderRadius: 18,
         padding: "18px 18px 16px",
         opacity: interpolate(cardProgress, [0, 1], [0, 1]),
@@ -75,7 +74,7 @@ const ColumnCard: React.FC<{
           );
         })}
       </div>
-    </div>
+    </GlassCard>
   );
 };
 
@@ -84,24 +83,18 @@ export const ComparisonScene: React.FC<ComparisonSceneProps> = ({ data }) => {
   const { fps } = useVideoConfig();
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        height: "100%",
-        padding: "48px 60px 100px",
-      }}
-    >
+    <SceneFrame padding="48px 60px" bottomInset={100}>
+      <PillLabel text="Compare" color="#EFCFFF" style={{ marginBottom: 10 }} />
       <KineticHeading
         text={data.heading}
         fontSize={37}
         fontWeight={650}
         color="#F5D0FE"
         delay={2}
-        style={{ marginBottom: 24 }}
+        style={{ marginBottom: 20 }}
       />
 
-      <div style={{ display: "flex", gap: 16, minHeight: 0 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 14, minHeight: 0 }}>
         <ColumnCard
           side="left"
           label={data.left.label}
@@ -109,6 +102,26 @@ export const ComparisonScene: React.FC<ComparisonSceneProps> = ({ data }) => {
           progressFrame={frame - 6}
           fps={fps}
         />
+
+        <div
+          style={{
+            alignSelf: "center",
+            justifySelf: "center",
+            padding: "8px 10px",
+            borderRadius: 999,
+            border: "1px solid rgba(255,255,255,0.22)",
+            backgroundColor: "rgba(255,255,255,0.08)",
+            fontFamily: "'Noto Sans', system-ui, sans-serif",
+            fontSize: 15,
+            fontWeight: 800,
+            letterSpacing: 1,
+            color: "#FCE7FF",
+            transform: `scale(${interpolate(spring({ frame: frame - 10, fps, config: { damping: 18, stiffness: 120 } }), [0, 1], [0.9, 1])})`,
+          }}
+        >
+          VS
+        </div>
+
         <ColumnCard
           side="right"
           label={data.right.label}
@@ -117,6 +130,6 @@ export const ComparisonScene: React.FC<ComparisonSceneProps> = ({ data }) => {
           fps={fps}
         />
       </div>
-    </div>
+    </SceneFrame>
   );
 };

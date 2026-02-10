@@ -433,7 +433,7 @@ export async function generateScript(topic: string): Promise<LLMScriptOutput> {
 
     const normalizedAnswer = scene.data.answer.trim().toLowerCase();
     const hasMatchingOption = scene.data.options.some(
-      (option) => option.trim().toLowerCase() === normalizedAnswer
+      (option) => option.trim().toLowerCase() === normalizedAnswer,
     );
 
     if (!hasMatchingOption) {
