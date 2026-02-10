@@ -15,8 +15,32 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://patshaala.vercel.app"),
   title: "Paatshala - Friendly Local Video Lessons",
   description: "Create educational video lessons in Indian languages with AI",
+  openGraph: {
+    title: "Paatshala - Friendly Local Video Lessons",
+    description: "Create educational video lessons in Indian languages with AI",
+    url: "https://patshaala.vercel.app",
+    siteName: "Paatshala",
+    locale: "en_IN",
+    type: "website",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 2732,
+        height: 1536,
+        alt: "Paatshala - Freshly Baked Video Lessons",
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Paatshala - Friendly Local Video Lessons",
+    description: "Create educational video lessons in Indian languages with AI",
+    images: ["/og-image.png"],
+  },
 };
 
 export default function RootLayout({
