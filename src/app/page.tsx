@@ -229,11 +229,6 @@ export default function Home() {
               />
             </div>
 
-            <div className="mt-8 text-center">
-              <button className="px-6 py-2 bg-blue-800/40 hover:bg-blue-800/60 text-[#fefce8] rounded-full text-sm font-medium transition-colors border border-blue-400/30 backdrop-blur-sm">
-                Download Video
-              </button>
-            </div>
           </div>
         )}
       </main>
